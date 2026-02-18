@@ -1,0 +1,44 @@
+{
+  "name": "prax860.me",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@tailwindcss/typography": "^0.5.15",
+    "animejs": "^4.3.6",
+    "babel-plugin-react-compiler": "^19.0.0-beta-a7bf2bd-20241110",
+    "gsap": "^3.14.2",
+    "lucide-react": "^0.456.0",
+    "next": "^16.1.1",
+    "next-mdx-remote": "^5.0.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "rehype-pretty-code": "^0.14.1",
+    "shiki": "^1.22.2",
+    "twoslash": "^0.3.6",
+    "use-scramble": "^2.2.15",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9",
+    "eslint-config-next": "^16.1.1",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "overrides": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3"
+  }
+}

@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: transparent;
+  --foreground: #e5e7eb;
+}
+
+body {
+  color: var(--foreground);
+  background: #000000;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.shiki,
+.shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+.prose a:not(.anchor) {
+  @apply text-accent no-underline hover:underline;
+}
+
+.prose a.anchor {
+  @apply relative no-underline;
+}
+
+.prose a.anchor::before {
+  @apply absolute -left-4 opacity-0 transition-opacity duration-200 content-['#'];
+}
+
+.prose a.anchor:hover::before {
+  @apply opacity-100;
+}
+
+.prose pre {
+  @apply overflow-x-auto border border-neutral-800 bg-[#111] my-4 rounded-none;
+}
+
+.prose code:not(pre code) {
+  @apply px-1 py-0.5 text-sm border border-gray-700 rounded text-gray-200;
+}
+
+.prose code:not(pre code)::before,
+.prose code:not(pre code)::after {
+  content: none;
+}
+
+.prose pre code {
+  @apply p-4 block bg-transparent;
+  border: initial;
+  line-height: 1.6;
+}
+
+.prose code span {
+  @apply font-medium text-gray-200;
+}
+
+/* Shiki Code Block Styling */
+.shiki-container {
+  @apply my-4 rounded-lg border border-neutral-800 bg-[#111];
+}
+
+.shiki {
+  @apply p-4 overflow-x-auto;
+  background-color: transparent !important;
+}
+
+.shiki code {
+  font-family: var(--font-geist-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Shiki color tokens */
+.shiki span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* Line highlighting support */
+.shiki .highlighted {
+  @apply bg-gray-800/50 -mx-4 px-4;
+}
+
+/* Twoslash error/info annotation styling */
+.twoslash-error {
+  @apply text-red-400 text-xs mt-1;
+}
+
+.twoslash-info {
+  @apply text-blue-400 text-xs mt-1;
+}
+
+.twoslash-query {
+  @apply bg-yellow-500/10 border-l-2 border-yellow-500/50 pl-3 py-1 my-1 text-sm;
+}
+
+/* TypeScript type hints on hover */
+.code-line {
+  @apply relative;
+}
+
+.code-line:hover .type-hint {
+  @apply opacity-100;
+}
+
+.type-hint {
+  @apply opacity-0 transition-opacity absolute left-full ml-2 px-2 py-1 bg-gray-800 text-gray-200 text-xs rounded whitespace-nowrap pointer-events-none;
+  font-family: var(--font-geist-mono);
+}
+/* Hide default cursor everywhere */
+html, body, * {
+  cursor: none !important;
+}
+
