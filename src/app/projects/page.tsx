@@ -36,6 +36,30 @@ const projects = [
     technologies: ["flutter", "dart"],
     href: "https://github.com/ABBEY-ANYTHING/QUEEZ",
   },
+     {
+    title: "Imagify",
+    description:"Image retrival system for cctv cameras realtime",
+    role: "Internship(Developer)",
+    period: "jun 2026",
+    achievements: [
+      "Created a real-time image retrieval system which used jetson to stream 17 cctv and caputre the footage and perform image retrival using embeddings and vector databases",
+    ],
+    technologies: [
+"Python",
+"OpenCV",
+"PyTorch",
+"TensorRT",
+"FAISS",
+"Chromadb",
+"FastAPI",
+"Jetson Xavier NX",
+"Docker",
+"Deepstream SDK",
+"Gstreamer",
+"CUDA"
+    ],
+    href: "https://github.com/Prax860/jetson-image-retrival",
+  },
    {
     title: "olly",
     description: "Offline AI that converts natural language to SQL for PostgreSQL databases (demo version - government project)",
@@ -60,6 +84,7 @@ const projects = [
     ],
     href: "https://github.com/Prax860/Olly-AI",
   },
+
   {
     title: "Tweety",
     description: "MCP client for Twitter",

@@ -1,0 +1,281 @@
+---
+title: "My Internship Experience: Jetson, DeepStream, CLIP and a Lot of Random Errors"
+description: "What actually happens when you drag AI out of a Jupyter notebook and shove it into a real system"
+date: "2026-07-8"
+tags: ["internship", "computer-vision", "jetson", "deepstream", "clip", "docker"]
+---
+
+
+So I recently wrapped up my internship at Proeffico Solutions Pvt. Ltd. as an Associate Software Engineering Intern.
+
+And no — this is not going to be one of those *"I am incredibly grateful to announce that I successfully completed my transformative journey 🤓"* LinkedIn posts. Save that energy for people who actually read those.
+
+I just want to talk about what I worked on, the absolute nonsense I had to learn on the fly, and how different building a real AI system is compared to college projects, where "deployment" means showing your professor a Jupyter notebook and praying.
+
+## Starting With NVIDIA Jetson
+
+When I joined, I got handed an NVIDIA Jetson and told to run computer vision models on multiple camera streams.
+
+My Jetson knowledge at the time: I knew it existed. That's it. That's the whole resume line.
+
+Within a week I was neck-deep in JetPack, CUDA, cuDNN, TensorRT, DeepStream, GStreamer, ONNX, and a graveyard of version mismatches that would make a package manager cry.
+
+The Jetson itself was running an ancient setup — Python 3.6, CUDA 10.2. Basically a museum exhibit that still had a job.
+
+If you've only ever installed PyTorch on Windows or Colab, you probably think it's:
+
+```bash
+pip install torch
+```
+
+Adorable. Bless your heart.
+
+I spent an embarrassing number of hours hunting for a PyTorch wheel that actually cooperated with Python 3.6, ARM64, and Jetson's fossil-era CUDA.
+
+Install a version → error.
+Try another → "illegal instruction," whatever the hell that means.
+Try ONNX instead → parser error.
+Fix one dependency → break three more, like some cursed game of Jenga.
+
+Eventually I was reading five-year-old NVIDIA forum posts, silently begging some rando with 2 upvotes to have the fix.
+
+He usually did. Bless that man, wherever he is.
+
+## DeepStream Was a Whole Different Beast
+
+The actual task: object detection across multiple live camera feeds.
+
+My genius plan: just run YOLO on every frame. Easy.
+
+Then you try that on 10+ live streams on a device the size of a chocolate bar, and you realise how stupid that plan was in about four seconds.
+
+Enter NVIDIA DeepStream.
+
+DeepStream messed with my head initially because it's not just "run model on image" anymore. Now I had to care about streammux, GStreamer elements, hardware decoding, trackers, tilers, probes, and NVIDIA's own flavour of memory buffers that don't play nice with anything sane.
+
+My pipeline eventually looked like:
+
+**Streammux → FPS Control → PGIE → Tracker → Tiler → Conversion → OSD**
+
+Testing timeline:
+
+- 4 streams — smooth, easy money.
+- 5 streams — fine, chill.
+- 10 streams — Jetson starts sweating.
+
+At 10 streams I was getting ~4–5 FPS per stream with a few seconds of lag. Later, running PeopleNet across 17 streams, I held around 3.5 FPS with roughly 5 seconds of latency.
+
+Not exactly Mission Impossible-grade real-time surveillance. But watching 17 camera feeds get chewed through on a device smaller than a paperback book? Genuinely cool.
+
+Then the Jetson decided to humble me:
+
+```
+SYSTEM THROTTLED DUE TO HIGH CURRENT
+```
+
+Cool. Love that for me.
+
+So now, on top of "software engineer," I'd unofficially become a power systems technician — checking power modes, GPU/CPU utilisation, thermals, and voltage readings with `jtop` like some kind of edge-device cardiologist.
+
+I signed up to write code. I ended up staring at VDD_IN readings like they owed me money.
+
+## Then I Built Imagify
+
+While messing around with CCTV alerts, I hit a new wall: these systems spam alerts like a broken slot machine.
+
+Person detected.
+Person detected.
+Person detected.
+Object detected.
+Another person detected.
+
+Give it a day and you've got thousands of alert images sitting there, useless, unless you enjoy scrolling forever.
+
+Now imagine trying to find:
+
+> "The guy in the blue shirt from camera 6."
+
+Good luck manually digging through that pile. You'll go blind first.
+
+So I built **Imagify** — a natural-language search system for CCTV alerts.
+
+The pitch is simple. You type:
+
+> "show me a person wearing a blue shirt from cam 6"
+
+And it actually finds it.
+
+Backend: FastAPI.
+Embeddings: CLIP, for both images and text.
+Storage: image embeddings sitting in ChromaDB.
+
+Pipeline:
+
+**Query → Intent Extraction → Metadata Filtering → CLIP Search → Verification → Reranking**
+
+For query understanding, I ran a small Qwen model locally through Ollama. It pulled structured info out of plain English, like:
+
+```json
+{
+  "object": "person",
+  "color": "blue",
+  "camera": 6
+}
+```
+
+That structured output filtered the ChromaDB collection *before* the semantic search even kicked in.
+
+Sounds slick when I explain it now, months later, with hindsight doing all the heavy lifting.
+
+While actually building it? The code looked like it survived a war.
+
+## CLIP Gave Me Trust Issues
+
+At one point the whole pipeline died with:
+
+```
+Expected torch.Tensor but got BaseModelOutputWithPooling
+```
+
+Fixed it.
+
+Another CLIP function broke immediately after.
+
+Fixed that too.
+
+Then Docker quietly installed a different Transformers version overnight and everything changed behaviour again, no warning, no apology.
+
+Cool cool cool, love that for me too.
+
+Big lesson from all this: understand what CLIP is actually handing back to you, and normalise the feature tensors properly before you shove them into ChromaDB.
+
+Also — don't just copy-paste:
+
+```python
+model(**inputs)
+```
+
+from some random tutorial and assume that's your embedding. Check the damn return type. It'll save you hours of screaming into your terminal.
+
+## Vector Search Is Not Magic
+
+I genuinely thought CLIP retrieval would just solve everything on its own.
+
+Query: "blue shirt person."
+CLIP: finds blue shirt person.
+Done. Ship it.
+
+Yeah, no. Life doesn't work like that.
+
+Sometimes CLIP matched a person standing *near* something blue. Sometimes the background was blue. Sometimes one guy in a group photo had a blue shirt and the whole image scored high, dragging along five other people who had nothing to do with anything.
+
+Semantically related? Sure. Actually correct? Not always.
+
+So I bolted on a verification and reranking stage.
+
+The logic:
+
+**CLIP finds candidates.**
+**A verifier checks specific attributes on those candidates.**
+
+Each check returns one of:
+
+- MATCH
+- NO_MATCH
+- UNKNOWN
+
+And the final score gets adjusted from there.
+
+This was honestly one of the more interesting parts of the whole project, because it finally clicked why real retrieval systems use multiple stages.
+
+Your first pass doesn't need to be perfect. It just needs to find decent candidates. Then you spend your compute budget properly checking *those*, instead of torturing every single image in your database.
+
+## Docker Also Wanted a Piece of Me
+
+The stack: FastAPI, Streamlit, ChromaDB, PyTorch, Transformers, CLIP, Ollama.
+
+Naturally, I Dockerised the whole thing.
+
+And naturally, everything that worked fine on my machine broke the second it went into a container. Classic move, Docker. Real classic.
+
+`localhost` pointed at the wrong place.
+Model versions didn't match.
+PyTorch versions didn't match.
+Transformers returned something completely different.
+Containers refused to talk to each other like two exes at a party.
+My image size ballooned for no good reason.
+
+And somewhere along the way I discovered Docker's WSL disk had quietly eaten about 70 GB of my SSD without so much as a heads-up.
+
+Thanks, Docker. Really appreciate the surprise eviction notice.
+
+But after fighting through it, I actually understand Docker networking and Compose properly now.
+
+Before this internship, Docker was basically:
+
+```bash
+docker build
+docker run
+```
+
+...and then slap the logo on your resume and call it a day.
+
+Now I actually get why my container couldn't reach `localhost:8000`. Feels good to not be faking it anymore.
+
+## What I Actually Learned
+
+The biggest takeaway: building an AI *system* is nothing like training an AI *model*.
+
+College project workflow:
+
+**Get dataset → Train model → Show accuracy → Make PPT → Done**
+
+Real-world workflow:
+
+**Camera → RTSP → Decoder → Pipeline → Inference → Tracker → Metadata → Storage → Embeddings → Retrieval → API → UI**
+
+Any single link in that chain can ruin your entire day, no warning required.
+
+Your model can have gorgeous accuracy and your system can still be garbage because the video decoder is slow.
+Your retrieval model can be sharp and your metadata filtering can still send you searching in the wrong direction entirely.
+Your API can run flawlessly and your Docker container can still be running the wrong library version underneath it.
+Your whole pipeline can be humming along and then the hardware just starts throttling because of power draw, and there's nothing your code can do about it.
+
+I also learned debugging *is* the job. Not the movie version where you spot the bug in ten seconds and look cool doing it. The real version:
+
+Add print statement.
+Run.
+Nothing.
+Add another print statement.
+Run.
+Why is this `None`?
+Open a GitHub issue.
+Issue's been closed since 2022, no solution, just vibes.
+Find an NVIDIA forum post from a stranger.
+Try the command.
+Break the environment.
+Reinstall everything.
+It works.
+Do not touch anything ever again.
+
+## That's Pretty Much It
+
+Overall, my time at Proeffico Solutions was a mash-up of computer vision, edge AI, backend work, vector search, and an absolutely ridiculous amount of debugging.
+
+Got hands-on with NVIDIA Jetson, DeepStream, GStreamer, CLIP, ChromaDB, FastAPI, Ollama, and Docker.
+
+More than anything, I got to see what actually happens when you drag AI out of a notebook and force it to live inside a real system.
+
+It breaks.
+
+Constantly.
+
+But that's also where basically all the real learning happens — not in the notebook, in the wreckage.
+
+Would I willingly debug Python 3.6 dependencies on an ARM-based Jetson again?
+
+Absolutely not.
+
+Will I end up doing it again anyway?
+
+Almost certainly.

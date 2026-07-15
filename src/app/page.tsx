@@ -5,10 +5,17 @@ import { LinksSection } from "@/components/links-section"
 
 const workItems: Item[] = [
   {
+    title: "Proeffico solutions Pvt Ltd",
+    role: "Associate Software Engineer",
+    period: "may 2025 - july 2025",
+    description: "Worked on Jetson Xavier Nx and created solutions that benifited the company and the clients",
+    href: "https://www.oil-india.com",
+  },
+  {
     title: "Oil India Limited",
     role: "AI engineer",
     period: "may 2025 - june 2025",
-    description: "built a easier database fetching strategy using llms ",
+    description: "built an easier database fetching strategy using RAG ",
     href: "https://www.oil-india.com",
   },
 

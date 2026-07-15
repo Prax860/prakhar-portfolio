@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Developer.",
   icons: {
     icon: "/favicon.ico",
-    apple: "/nexxel.jpg",
+    apple: "/download.jpg",
   },
   openGraph: {
     title: "Prakhar Gupta",

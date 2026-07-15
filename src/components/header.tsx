@@ -16,7 +16,7 @@ export function Header() {
         </div>
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4" />
-          building my own startup
+          Astercut
         </div>
       </div>
       <h2 className="text-2xl font-bold mt-6 mb-3"><span className="text-cyan-400">✦</span> about me</h2>
@@ -24,7 +24,7 @@ export function Header() {
         i&apos;m a cs undergrad who enjoys creating things with code and exploring
         how systems work beneath the surface. i&apos;m drawn to deep technical
         ideas, minimal tools, and learning by building, and when i&apos;m offline,
-        i&apos;m usually playing badminton or watching a good film.
+        i&apos;m usually playing badminton or watching a good movie.
       </p>
     </header>
   )

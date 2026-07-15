@@ -31,7 +31,7 @@ const skillCategories = [
   },
   {
     name: "ai/ml tools",
-    skills: ["scikit-learn", "pandas", "numpy", "langchain", "ollama", "jupyter", "matplotlib", "plotly"],
+    skills: ["langchain", "ollama" ,"openCV", "pytorch", "tensorflow", "huggingface", "Deepstream","tensorRT","CUDA","Onnx","triton server"],
   },
   {
     name: "databases & cloud",
@@ -55,10 +55,9 @@ const skillCategories = [
       "full stack development",
       "ai/ml integration",
       "real-time features",
-      "performance optimization",
       "responsive design",
       "rag systems",
-      "system design",
+      "Edge computing"
     ],
   },
 ]
